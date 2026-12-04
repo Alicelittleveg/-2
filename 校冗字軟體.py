@@ -2,7 +2,7 @@
 import streamlit as st
 
 # 頁面標題（必須是第一個 Streamlit 指令）
-st.set_page_config(page_title="中文贅字檢測工具｜找出重複的「的」「了」", page_icon="✍️")
+st.set_page_config(page_title="中文贅字／冗字檢測工具｜找出重複的「的」「了」", page_icon="✍️")
 import re
 from collections import Counter
 
@@ -75,14 +75,14 @@ if "highlight_word" not in st.session_state:
     st.session_state["highlight_word"] = None
 
 # Streamlit 應用程式
-st.title("中文冗字檢測工具")
-st.write("輸入中文文本，檢測是否存在高頻重複的虛詞（如 '的'、'了' 等）。")
+st.title("中文贅字／冗字檢測工具")
+st.write("貼上中文文章，找出同一段裡重複太多次的虛詞（如「的」「了」）。")
 
 # 用戶輸入
-user_input = st.text_area("請輸入文本。", height=200)
+user_input = st.text_area("請貼上文章：", height=200)
 
 # 閾值輸入
-threshold = st.slider("設置冗字的重複次數閾值：", min_value=2, max_value=10, value=3)
+threshold = st.slider("同一段出現超過幾次才標示：", min_value=2, max_value=10, value=3)
 
 # 初始化空的 word_counter
 word_counter = Counter()
@@ -114,5 +114,5 @@ if st.session_state["highlight_word"]:
         for paragraph in user_input.split("\n")
     ]
     highlighted_text = "<br>".join(highlighted_paragraphs)  # 使用 <br> 保留段落
-    st.markdown("### 高亮顯示：")
+    st.markdown("### 標示結果：")
     st.markdown(highlighted_text, unsafe_allow_html=True)
