@@ -1,5 +1,8 @@
 
 import streamlit as st
+
+# 頁面標題（必須是第一個 Streamlit 指令）
+st.set_page_config(page_title="中文贅字檢測工具｜找出重複的「的」「了」", page_icon="✍️")
 import re
 from collections import Counter
 
@@ -49,15 +52,18 @@ def detect_redundant_words(text, threshold=3):
 
     for paragraph in paragraphs:
         if paragraph.strip():
-            # 統計虛詞頻率
-            words = list(paragraph)
-            particle_counts = Counter([word for word in words if word in COMMON_PARTICLES])
+            # 統計虛詞頻率（長的詞優先比對，讓「所以」「但是」「就算」也能被抓到，
+            # 且「但是」裡的「是」不會被重複計算）
+            pattern = re.compile("|".join(sorted(map(re.escape, COMMON_PARTICLES), key=len, reverse=True)))
+            particle_counts = Counter(pattern.findall(paragraph))
             word_counter.update(particle_counts)
 
-            # 標記冗字
-            for word, count in particle_counts.items():
-                if count > threshold:
-                    paragraph = re.sub(f"({re.escape(word)})", r"<span style='color:red; font-weight:bold;'>\1</span>", paragraph)
+            # 標記冗字：超過門檻的詞用紅色粗體標出
+            paragraph = pattern.sub(
+                lambda m: f"<span style='color:red; font-weight:bold;'>{m.group(0)}</span>"
+                if particle_counts[m.group(0)] > threshold else m.group(0),
+                paragraph,
+            )
             marked_paragraphs.append(paragraph)
 
     # 返回標記文本和統計報告
